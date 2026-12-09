@@ -1,0 +1,75 @@
+// Prisma schema cho thnguynverse
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ItemType {
+  NOTE
+  TASK
+}
+
+/// Thư mục (có thể lồng nhau) để phân loại trong mỗi tab Note/Link/Task.
+model Folder {
+  id        String   @id @default(cuid())
+  name      String
+  type      ItemType
+  parentId  String?
+  parent    Folder?  @relation("FolderChildren", fields: [parentId], references: [id], onDelete: Cascade)
+  children  Folder[] @relation("FolderChildren")
+  items     Item[]
+  createdAt DateTime @default(now())
+
+  @@index([type])
+  @@index([parentId])
+}
+
+/// Một "thứ" bất kỳ bạn ghi lại: note markdown, link, hoặc task.
+model Item {
+  id          String       @id @default(cuid())
+  type        ItemType     @default(NOTE)
+  title       String?
+  content     String?      // thân note (markdown) hoặc mô tả
+  done        Boolean      @default(false) // dành cho TASK
+  pinned      Boolean      @default(false)
+  color       String? // màu nền note (vd "yellow"); null = mặc định
+  order       Float        @default(0) // thứ tự thủ công (kéo-thả), lớn = lên trên
+  // Vị trí & kích thước trên lưới tự do (react-grid-layout, theo breakpoint lg)
+  gridX       Int          @default(0)
+  gridY       Int          @default(0)
+  gridW       Int          @default(3)
+  gridH       Int          @default(6)
+  placed      Boolean      @default(false) // đã được xếp chỗ thủ công chưa
+  tags        String[]     @default([])
+  folderId    String?
+  folder      Folder?      @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  attachments Attachment[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([type])
+  @@index([createdAt])
+  @@index([pinned])
+  @@index([folderId])
+  @@index([order])
+}
+
+/// File/ảnh đính kèm vào một Item.
+model Attachment {
+  id        String   @id @default(cuid())
+  itemId    String
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  filename  String
+  url       String // đường dẫn public, vd /uploads/xxx.png
+  mimeType  String
+  size      Int
+  createdAt DateTime @default(now())
+
+  @@index([itemId])
+}

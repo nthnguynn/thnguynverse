@@ -1,0 +1,236 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* === Chế độ sáng (mặc định) === */
+:root {
+  color-scheme: light;
+  --bg: 246 247 251;
+  --surface: 255 255 255;
+  --surface-2: 241 243 249;
+  --border: 226 232 240;
+  --border-strong: 203 213 225;
+  --fg: 15 23 42;
+  --fg-muted: 71 85 105;
+  --fg-faint: 148 163 184;
+  --accent: 124 92 255;
+  --accent-soft: 99 58 255;
+}
+
+/* === Chế độ tối === */
+.dark {
+  color-scheme: dark;
+  --bg: 10 10 15;
+  --surface: 17 17 24;
+  --surface-2: 26 26 36;
+  --border: 37 37 51;
+  --border-strong: 52 52 63;
+  --fg: 241 245 249;
+  --fg-muted: 148 163 184;
+  --fg-faint: 100 116 139;
+  --accent: 124 92 255;
+  --accent-soft: 157 133 255;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+/* Font chữ ký cho logo thương hiệu */
+.font-brand {
+  font-family: var(--font-brand), "Brush Script MT", cursive;
+  font-weight: 400;
+}
+
+/* Hiệu ứng sao lấp lánh (màn hình khóa) */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+}
+
+/* Logo trôi nổi nhẹ trên trang vũ trụ */
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+/* Trôi nhẹ: dịch chuyển chậm qua lại theo --dx/--dy */
+@keyframes drift {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* === Lưới kéo-thả (react-grid-layout) === */
+.react-grid-item.react-grid-placeholder {
+  background: rgb(var(--accent)) !important;
+  opacity: 0.15 !important;
+  border-radius: 0.75rem;
+}
+.react-grid-item > .react-resizable-handle {
+  z-index: 3;
+}
+/* Tay cầm resize góc dưới-phải, tông theo chủ đề */
+.react-grid-item > .react-resizable-handle::after {
+  border-right-color: rgb(var(--fg-faint));
+  border-bottom-color: rgb(var(--fg-faint));
+}
+.react-grid-item.react-draggable-dragging {
+  z-index: 10;
+  cursor: grabbing;
+}
+
+
+body {
+  @apply bg-app text-fg antialiased;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  background-image: radial-gradient(
+      60rem 60rem at 110% -10%,
+      rgb(var(--accent) / 0.1),
+      transparent 60%
+    ),
+    radial-gradient(50rem 50rem at -10% 10%, rgb(80 120 255 / 0.06), transparent 55%);
+  background-attachment: fixed;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Thanh cuộn gọn gàng */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-edge-strong rounded-full;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Markdown trong note */
+.prose-note {
+  @apply prose prose-sm max-w-none
+    prose-a:text-accent-soft prose-a:no-underline hover:prose-a:underline
+    prose-code:rounded prose-code:bg-surface-2 prose-code:px-1 prose-code:py-0.5
+    prose-code:before:content-none prose-code:after:content-none
+    prose-pre:bg-surface-2 prose-pre:border prose-pre:border-edge
+    prose-headings:text-fg prose-strong:text-fg;
+}
+.dark .prose-note {
+  @apply prose-invert;
+}
+
+/* Trình soạn WYSIWYG (TipTap) */
+.ProseMirror {
+  outline: none;
+  min-height: 180px;
+}
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  @apply text-fg-faint/70;
+}
+.ProseMirror a {
+  @apply cursor-pointer text-accent-soft underline;
+}
+
+/* === Màu nền note === */
+.note-red {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+.note-orange {
+  background-color: #fff7ed;
+  border-color: #fed7aa;
+}
+.note-amber {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+}
+.note-green {
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+}
+.note-teal {
+  background-color: #f0fdfa;
+  border-color: #99f6e4;
+}
+.note-blue {
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+}
+.note-indigo {
+  background-color: #eef2ff;
+  border-color: #c7d2fe;
+}
+.note-purple {
+  background-color: #faf5ff;
+  border-color: #e9d5ff;
+}
+.note-pink {
+  background-color: #fdf2f8;
+  border-color: #fbcfe8;
+}
+.note-gray {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.dark .note-red {
+  background-color: rgb(239 68 68 / 0.14);
+  border-color: rgb(239 68 68 / 0.32);
+}
+.dark .note-orange {
+  background-color: rgb(249 115 22 / 0.14);
+  border-color: rgb(249 115 22 / 0.32);
+}
+.dark .note-amber {
+  background-color: rgb(245 158 11 / 0.14);
+  border-color: rgb(245 158 11 / 0.32);
+}
+.dark .note-green {
+  background-color: rgb(34 197 94 / 0.14);
+  border-color: rgb(34 197 94 / 0.32);
+}
+.dark .note-teal {
+  background-color: rgb(20 184 166 / 0.14);
+  border-color: rgb(20 184 166 / 0.32);
+}
+.dark .note-blue {
+  background-color: rgb(59 130 246 / 0.14);
+  border-color: rgb(59 130 246 / 0.32);
+}
+.dark .note-indigo {
+  background-color: rgb(99 102 241 / 0.14);
+  border-color: rgb(99 102 241 / 0.32);
+}
+.dark .note-purple {
+  background-color: rgb(168 85 247 / 0.14);
+  border-color: rgb(168 85 247 / 0.32);
+}
+.dark .note-pink {
+  background-color: rgb(236 72 153 / 0.14);
+  border-color: rgb(236 72 153 / 0.32);
+}
+.dark .note-gray {
+  background-color: rgb(100 116 139 / 0.16);
+  border-color: rgb(100 116 139 / 0.34);
+}
