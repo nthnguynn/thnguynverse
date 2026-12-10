@@ -7,6 +7,7 @@ import { HomeShortcut } from "@/components/HomeShortcut";
 import {
   IconAll,
   IconCalendar,
+  IconGraduation,
   IconNote,
   IconTask,
   IconWallet,
@@ -24,6 +25,7 @@ const LINKS: Tile[] = [
   { href: "/notes?type=TASK", label: "Công việc", Icon: IconTask },
   { href: "/calendar", label: "Lịch", Icon: IconCalendar },
   { href: "/monii", label: "Monii", Icon: IconWallet },
+  { href: "/elearning", label: "E-learning", Icon: IconGraduation },
 ];
 
 export default function HomePage() {

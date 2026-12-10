@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
 import { LockShortcut } from "./LockShortcut";
 import { logout } from "@/app/actions/auth";
-import { IconAll, IconCalendar, IconNote, IconTask, IconWallet } from "./icons";
+import { IconAll, IconCalendar, IconGraduation, IconNote, IconTask, IconWallet } from "./icons";
 
 const NAV = [
   { key: "ALL", label: "Tất cả", Icon: IconAll },
@@ -22,11 +22,14 @@ export function Nav({ counts }: { counts: Counts }) {
   const [open, setOpen] = useState(false);
   const onMonii = pathname === "/monii";
   const onCalendar = pathname === "/calendar";
+  const onElearning = pathname === "/elearning";
   const active = onMonii
     ? "MONII"
-    : onCalendar
-      ? "CALENDAR"
-      : params.get("type") ?? "ALL";
+    : onElearning
+      ? "ELEARNING"
+      : onCalendar
+        ? "CALENDAR"
+        : params.get("type") ?? "ALL";
 
   function hrefFor(key: string) {
     const sp = new URLSearchParams(params.toString());
@@ -101,6 +104,20 @@ export function Nav({ counts }: { counts: Counts }) {
           className={`h-5 w-5 ${onMonii ? "text-accent-soft" : "text-fg-faint"}`}
         />
         <span className="flex-1">Monii</span>
+      </Link>
+      <Link
+        href="/elearning"
+        onClick={onNavigate}
+        className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] transition ${
+          onElearning
+            ? "bg-accent/10 font-medium text-accent-soft"
+            : "text-fg-muted hover:bg-surface-2 hover:text-fg"
+        }`}
+      >
+        <IconGraduation
+          className={`h-5 w-5 ${onElearning ? "text-accent-soft" : "text-fg-faint"}`}
+        />
+        <span className="flex-1">E-learning</span>
       </Link>
     </nav>
   );

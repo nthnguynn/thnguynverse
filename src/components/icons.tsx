@@ -134,6 +134,14 @@ export const IconCalendar = (p: P) => (
   </Svg>
 );
 
+export const IconGraduation = (p: P) => (
+  <Svg {...p}>
+    <path d="m2 10 10-5 10 5-10 5Z" />
+    <path d="M6 12.5V17c2.8 2.2 9.2 2.2 12 0v-4.5" />
+    <path d="M22 10v6" />
+  </Svg>
+);
+
 export const IconSun = (p: P) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="4" />
