@@ -71,6 +71,49 @@ function dateFromKey(key: string) {
   return new Date(year, month - 1, day);
 }
 
+function dateInputValue(key: string) {
+  if (!key) return "";
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+  return iso ? `${iso[3]}/${iso[2]}/${iso[1]}` : key;
+}
+
+function formatDateTyping(value: string) {
+  const digits = value.replace(/\D/g, "").slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
+function DateTextInput({
+  name,
+  initialValue,
+  required,
+  className,
+}: {
+  name: string;
+  initialValue: string;
+  required?: boolean;
+  className: string;
+}) {
+  const [value, setValue] = useState(dateInputValue(initialValue));
+  return (
+    <input
+      name={name}
+      type="text"
+      inputMode="numeric"
+      autoComplete="off"
+      value={value}
+      onChange={(event) => setValue(formatDateTyping(event.target.value))}
+      required={required}
+      maxLength={10}
+      pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}"
+      placeholder="dd/mm/yyyy"
+      title="Nhập ngày theo dạng dd/mm/yyyy"
+      className={className}
+    />
+  );
+}
+
 function displayDate(key: string, withYear = false) {
   return new Intl.DateTimeFormat("vi-VN", {
     weekday: "long",
@@ -176,11 +219,11 @@ function CalendarEntryForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1.5 block text-sm font-medium">Từ ngày</span>
-            <input name="date" type="date" required defaultValue={entry?.date ?? initialDate} className={inputClass} />
+            <DateTextInput name="date" required initialValue={entry?.date ?? initialDate} className={inputClass} />
           </label>
           <label className="block">
             <span className="mb-1.5 block text-sm font-medium">Đến ngày <span className="font-normal text-fg-faint">(nếu kéo dài)</span></span>
-            <input name="endDate" type="date" defaultValue={entry?.endDate ?? ""} min={entry?.date ?? initialDate} className={inputClass} />
+            <DateTextInput name="endDate" initialValue={entry?.endDate ?? ""} className={inputClass} />
           </label>
         </div>
 
@@ -302,9 +345,12 @@ function QuickAdd({ date }: { date: string }) {
         <span className="shrink-0">Kéo dài đến</span>
         <input
           value={endDate}
-          onChange={(event) => setEndDate(event.target.value)}
-          type="date"
-          min={date}
+          onChange={(event) => setEndDate(formatDateTyping(event.target.value))}
+          type="text"
+          inputMode="numeric"
+          maxLength={10}
+          pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}"
+          placeholder="dd/mm/yyyy"
           aria-label="Ngày kết thúc"
           className="min-w-0 flex-1 rounded-lg border border-edge bg-surface px-2.5 py-1.5 text-xs outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
         />
