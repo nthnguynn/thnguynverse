@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
 import { LockShortcut } from "./LockShortcut";
 import { logout } from "@/app/actions/auth";
-import { IconAll, IconNote, IconTask, IconWallet } from "./icons";
+import { IconAll, IconCalendar, IconNote, IconTask, IconWallet } from "./icons";
 
 const NAV = [
   { key: "ALL", label: "Tất cả", Icon: IconAll },
@@ -21,7 +21,12 @@ export function Nav({ counts }: { counts: Counts }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const onMonii = pathname === "/monii";
-  const active = onMonii ? "MONII" : params.get("type") ?? "ALL";
+  const onCalendar = pathname === "/calendar";
+  const active = onMonii
+    ? "MONII"
+    : onCalendar
+      ? "CALENDAR"
+      : params.get("type") ?? "ALL";
 
   function hrefFor(key: string) {
     const sp = new URLSearchParams(params.toString());
@@ -65,6 +70,21 @@ export function Nav({ counts }: { counts: Counts }) {
           </Link>
         );
       })}
+
+      <Link
+        href="/calendar"
+        onClick={onNavigate}
+        className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] transition ${
+          onCalendar
+            ? "bg-accent/10 font-medium text-accent-soft"
+            : "text-fg-muted hover:bg-surface-2 hover:text-fg"
+        }`}
+      >
+        <IconCalendar
+          className={`h-5 w-5 ${onCalendar ? "text-accent-soft" : "text-fg-faint"}`}
+        />
+        <span className="flex-1">Lịch</span>
+      </Link>
 
       {/* App ngoài — dùng song song */}
       <div className="my-2 border-t border-edge" />

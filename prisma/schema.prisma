@@ -73,3 +73,21 @@ model Attachment {
 
   @@index([itemId])
 }
+
+/// Một lịch hẹn/ghi chú theo ngày. Ngày và giờ được lưu dưới dạng chuỗi để
+/// không bị lệch ngày khi máy chủ và trình duyệt dùng múi giờ khác nhau.
+model CalendarEntry {
+  id        String   @id @default(cuid())
+  title     String
+  note      String?
+  date      String   // YYYY-MM-DD
+  endDate   String?  // YYYY-MM-DD; null = chỉ trong một ngày
+  startTime String?  // HH:mm
+  endTime   String?  // HH:mm
+  color     String   @default("purple")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([date])
+  @@index([endDate])
+}

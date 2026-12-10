@@ -3,7 +3,14 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { LockShortcut } from "@/components/LockShortcut";
 import { LiveClock } from "@/components/LiveClock";
 import { Starfield } from "@/components/Starfield";
-import { IconAll, IconNote, IconTask, IconWallet } from "@/components/icons";
+import { HomeShortcut } from "@/components/HomeShortcut";
+import {
+  IconAll,
+  IconCalendar,
+  IconNote,
+  IconTask,
+  IconWallet,
+} from "@/components/icons";
 
 type Tile = {
   href: string;
@@ -15,6 +22,7 @@ const LINKS: Tile[] = [
   { href: "/notes", label: "Tất cả", Icon: IconAll },
   { href: "/notes?type=NOTE", label: "Ghi chú", Icon: IconNote },
   { href: "/notes?type=TASK", label: "Công việc", Icon: IconTask },
+  { href: "/calendar", label: "Lịch", Icon: IconCalendar },
   { href: "/monii", label: "Monii", Icon: IconWallet },
 ];
 
@@ -43,6 +51,7 @@ export default function HomePage() {
         <div className="mt-10">
           <LiveClock size="md" />
         </div>
+        <HomeShortcut />
       </div>
 
       {/* Điều hướng kín đáo — mờ, rê vào mới rõ */}

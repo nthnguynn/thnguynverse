@@ -43,13 +43,13 @@ export function ItemCard({
   return (
     <>
       <article
-        className={`group relative flex h-full flex-col overflow-hidden rounded-xl border p-3 transition ${
+        className={`group relative rounded-xl border p-3 transition ${
           colorClass || "border-edge bg-surface/70 hover:border-edge-strong"
         } ${item.pinned ? "ring-2 ring-accent/40" : ""} ${
           pending ? "opacity-50" : ""
         } ${item.done ? "opacity-60" : ""}`}
       >
-        <div className="flex min-h-0 flex-1 items-start gap-2.5">
+        <div className="flex items-start gap-2.5">
           {item.type === "TASK" && (
             <button
               onClick={() =>
@@ -67,7 +67,7 @@ export function ItemCard({
           )}
 
           <div
-            className="min-w-0 flex-1 self-stretch overflow-y-auto"
+            className="min-w-0 flex-1"
             onDoubleClick={() => setEditing(true)}
           >
             {item.title && (
@@ -88,15 +88,25 @@ export function ItemCard({
             )}
 
             {item.attachments.length > 0 && (
-              <div className="mt-2.5 flex flex-wrap gap-2">
+              <div
+                className={`mt-2.5 grid gap-2 ${
+                  item.attachments.length === 1 ? "grid-cols-1" : "grid-cols-2"
+                }`}
+              >
                 {item.attachments.map((a) =>
                   isImage(a.mimeType) ? (
-                    <a key={a.id} href={a.url} target="_blank" rel="noreferrer">
+                    <a
+                      key={a.id}
+                      href={a.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block overflow-hidden rounded-lg border border-edge"
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={a.url}
                         alt={a.filename}
-                        className="h-20 w-20 rounded-lg border border-edge object-cover"
+                        className="max-h-72 w-full object-cover transition hover:opacity-90"
                       />
                     </a>
                   ) : (
