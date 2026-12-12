@@ -59,21 +59,25 @@ export function NewItemForm({
   const [color, setColor] = useState(editItem?.color ?? "default");
   const [files, setFiles] = useState<File[]>([]);
   const [dragOver, setDragOver] = useState(false);
-  const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
   const [dirtyTick, setDirtyTick] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef(editItem?.content ?? "");
   const textRef = useRef("");
   const createdIdRef = useRef<string | null>(null);
-  const savingRef = useRef(false);
+  const savePromiseRef = useRef<Promise<void> | null>(null);
   const dirtyRef = useRef(false);
+  const revisionRef = useRef(0);
   const firstRun = useRef(true);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saveFnRef = useRef<() => Promise<void>>(async () => {});
 
   function markDirty() {
     dirtyRef.current = true;
+    revisionRef.current += 1;
     setDirtyTick((t) => t + 1);
   }
 
@@ -88,6 +92,10 @@ export function NewItemForm({
     content: editItem?.content ?? "",
     editorProps: {
       attributes: { class: "prose-note focus:outline-none" },
+    },
+    onCreate: ({ editor }) => {
+      contentRef.current = editor.getHTML();
+      textRef.current = editor.getText().trim();
     },
     onUpdate: ({ editor }) => {
       contentRef.current = editor.getHTML();
@@ -132,60 +140,81 @@ export function NewItemForm({
   }, [previews]);
 
   // ===== Auto-save =====
-  async function doSave() {
-    if (savingRef.current) return;
-    const html = contentRef.current;
-    const text = textRef.current;
-    const contentOut = text ? html : "";
-    dirtyRef.current = false;
+  const draftRef = useRef({ mode, title, folderId, tags, color, files });
+  draftRef.current = { mode, title, folderId, tags, color, files };
 
-    if (isEdit) {
-      setStatus("saving");
-      await updateItem(editItem!.id, {
-        title,
-        content: contentOut,
-        tags,
-        folderId: folderId || null,
-        color,
-      });
-      setStatus("saved");
+  async function doSave() {
+    if (savePromiseRef.current) {
+      await savePromiseRef.current;
+      if (dirtyRef.current) await doSave();
       return;
     }
-    if (createdIdRef.current) {
+    if (!dirtyRef.current) return;
+
+    const savePromise = (async () => {
       setStatus("saving");
-      await updateItem(createdIdRef.current, {
-        title,
-        content: contentOut,
-        tags,
-        folderId: folderId || null,
-        color,
-      });
+
+      // Keep saving until no edits were made while a request was in flight.
+      while (dirtyRef.current) {
+        const revision = revisionRef.current;
+        const draft = draftRef.current;
+        const html = contentRef.current;
+        const text = textRef.current;
+        const contentOut = text ? html : "";
+
+        if (isEdit || createdIdRef.current) {
+          await updateItem(editItem?.id ?? createdIdRef.current!, {
+            title: draft.title,
+            content: contentOut,
+            tags: draft.tags,
+            folderId: draft.folderId || null,
+            color: draft.color,
+          });
+        } else {
+          const hasContent = !!(
+            draft.title.trim() ||
+            text ||
+            draft.files.length
+          );
+          if (!hasContent) {
+            dirtyRef.current = false;
+            break;
+          }
+
+          const fd = new FormData();
+          fd.set("type", draft.mode);
+          fd.set("title", draft.title);
+          fd.set("content", contentOut);
+          fd.set("folderId", draft.folderId);
+          fd.set("color", draft.color);
+          fd.set("tags", draft.tags.join(","));
+          draft.files.forEach((f) => fd.append("files", f));
+          const id = await createItem(fd);
+          if (id) createdIdRef.current = id;
+        }
+
+        if (revisionRef.current === revision) dirtyRef.current = false;
+      }
+
       setStatus("saved");
-      return;
+    })();
+
+    savePromiseRef.current = savePromise;
+    try {
+      await savePromise;
+    } catch (error) {
+      setStatus("error");
+      throw error;
+    } finally {
+      savePromiseRef.current = null;
     }
-    const hasContent = !!(title.trim() || text || files.length);
-    if (!hasContent) return;
-    savingRef.current = true;
-    setStatus("saving");
-    const fd = new FormData();
-    fd.set("type", mode);
-    fd.set("title", title);
-    fd.set("content", contentOut);
-    fd.set("folderId", folderId);
-    fd.set("color", color);
-    fd.set("tags", tags.join(","));
-    files.forEach((f) => fd.append("files", f));
-    const id = await createItem(fd);
-    if (id) createdIdRef.current = id;
-    savingRef.current = false;
-    setStatus("saved");
   }
   saveFnRef.current = doSave;
 
   function maybeFlush() {
     if (!dirtyRef.current) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    void doSave();
+    void doSave().catch(() => {});
   }
 
   // Lưu sau khi ngừng gõ 600ms
@@ -195,7 +224,7 @@ export function NewItemForm({
       return;
     }
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => void doSave(), 600);
+    saveTimer.current = setTimeout(() => void doSave().catch(() => {}), 600);
     return () => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
@@ -205,14 +234,19 @@ export function NewItemForm({
   // Lưu nốt khi đóng (unmount) nếu còn thay đổi chưa lưu
   useEffect(() => {
     return () => {
-      if (dirtyRef.current) void saveFnRef.current();
+      if (dirtyRef.current) void saveFnRef.current().catch(() => {});
     };
   }, []);
 
   async function finish() {
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    await doSave();
-    onDone?.();
+    try {
+      await doSave();
+      if (dirtyRef.current) await doSave();
+      onDone?.();
+    } catch {
+      // Keep the editor open so the user can retry instead of losing the note.
+    }
   }
 
   function addFiles(list: FileList | File[]) {
@@ -226,6 +260,7 @@ export function NewItemForm({
   }
   function removeFile(i: number) {
     setFiles((prev) => prev.filter((_, idx) => idx !== i));
+    markDirty();
   }
   function onPaste(e: ClipboardEvent) {
     const imgs = Array.from(e.clipboardData.files).filter((f) =>
@@ -342,6 +377,8 @@ export function NewItemForm({
             ? "Đang lưu…"
             : status === "saved"
               ? "Đã lưu ✓"
+              : status === "error"
+                ? "Không lưu được"
               : ""}
         </span>
 
@@ -355,7 +392,10 @@ export function NewItemForm({
               <button
                 key={m}
                 type="button"
-                onClick={() => setMode(m)}
+                onClick={() => {
+                  setMode(m);
+                  markDirty();
+                }}
                 className={`rounded-full px-3 py-1 transition ${
                   mode === m
                     ? "bg-surface text-fg shadow-sm"

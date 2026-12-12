@@ -6,6 +6,9 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const isAuthed = await verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value);
   const isLogin = pathname === "/login";
+  const isMobile = /Android|iPhone|iPad|iPod|IEMobile|Opera Mini|Mobile/i.test(
+    req.headers.get("user-agent") ?? "",
+  );
 
   // Chưa đăng nhập -> ép về /login (trừ chính trang login)
   if (!isAuthed && !isLogin) {
@@ -17,7 +20,14 @@ export async function middleware(req: NextRequest) {
   // Đã đăng nhập mà còn vào /login -> về trang chủ
   if (isAuthed && isLogin) {
     const url = req.nextUrl.clone();
-    url.pathname = "/";
+    url.pathname = isMobile ? "/notes" : "/";
+    return NextResponse.redirect(url);
+  }
+
+  // The landing page is desktop-only. Mobile devices enter notes directly.
+  if (isAuthed && pathname === "/" && isMobile) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/notes";
     return NextResponse.redirect(url);
   }
 
